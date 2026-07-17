@@ -111,6 +111,23 @@ As a result:
 - Health checks verified the instance before serving traffic.                       
 - When CPU utilization dropped below the configured threshold, Auto Scaling automatically terminated unnecessary instances, reducing infrastructure cost.
 
+## Auto Scaling Policies
+
+The infrastructure automatically scales based on multiple metrics:
+
+- CPU Utilization (>40%)
+- Memory Utilization (>40%) using CloudWatch Agent
+
+When either metric exceeds the configured threshold:
+
+- CloudWatch Alarm is triggered
+- Auto Scaling Group launches a new EC2 instance
+- The new instance is automatically registered with the Application Load Balancer
+- Health checks ensure the instance is ready before serving traffic
+
+When utilization drops below the configured threshold, Auto Scaling automatically terminates unnecessary instances to optimize infrastructure cost.
+
+
 
 # 🏗️ Solution Architecture
 
