@@ -13,8 +13,73 @@ The infrastructure uses Amazon EC2, VPC, Application Load Balancer (ALB), Auto S
 ---
 
 # 🏗️ Architecture
+The following architecture shows the AWS infrastructure used in this project:
 
-(Add architecture diagram here)
+                              INTERNET
+                                  │
+                                  ▼
+                        ┌─────────────────────┐
+                        │  Application Load   │
+                        │      Balancer       │
+                        │        (ALB)        │
+                        └──────────┬──────────┘
+                                   │
+                    ┌──────────────┴──────────────┐
+                    │                             │
+              Listener Rule 1               Listener Rule 2
+                 /app/                         /email/
+                    │                             │
+                    ▼                             ▼
+          ┌──────────────────┐          ┌──────────────────┐
+          │   Target Group 1 │          │   Target Group 2 │
+          │      /app        │          │      /email      │
+          └────────┬─────────┘          └────────┬─────────┘
+                   │                             │
+                   └──────────────┬──────────────┘
+                                  │
+                         Auto Scaling Group
+                                  │
+                    ┌─────────────┴─────────────┐
+                    │                           │
+                    ▼                           ▼
+             ┌────────────┐              ┌────────────┐
+             │ EC2 Instance│              │ EC2 Instance│
+             │   Apache    │              │   Apache    │
+             └────────────┘              └────────────┘
+                    │                           │
+                    └─────────────┬─────────────┘
+                                  │
+                         PRIVATE SUBNETS
+                            Multi-AZ
+                                  │
+                           ┌──────┴──────┐
+                           │     VPC     │
+                           └─────────────┘
+
+
+              ┌─────────────────────────────────────┐
+              │          MONITORING                  │
+              │                                     │
+              │        Amazon CloudWatch             │
+              │              │                      │
+              │       ┌──────┴──────┐               │
+              │       │             │               │
+              │      CPU         Memory/Disk        │
+              │                   Agent             │
+              │       │             │               │
+              │       └──────┬──────┘               │
+              │              │                      │
+              │      CloudWatch Alarms              │
+              └──────────────┬──────────────────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │   Amazon SNS    │
+                    │      Topic      │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    📧 Email Notification
 
 ---
 
@@ -127,60 +192,6 @@ When either metric exceeds the configured threshold:
 
 When utilization drops below the configured threshold, Auto Scaling automatically terminates unnecessary instances to optimize infrastructure cost.
 
-
-
-# 🏗️ Solution Architecture
-
-> **Architecture Diagram**
-
-The following architecture illustrates a highly available, scalable, and cost-optimized web infrastructure deployed on AWS.
-
-> *(Architecture diagram will be added below.)*
-
-```text
-                        Internet
-                            │
-                            ▼
-                  Application Load Balancer
-                            │
-                    Target Group (/app)
-                            │
-                Auto Scaling Group (ASG)
-                  ┌──────────┴──────────┐
-                  │                     │
-                  ▼                     ▼
-            EC2 Instance          EC2 Instance
-             Apache Web            Apache Web
-                  │                     │
-                  └──────────┬──────────┘
-                             │
-                    Private Subnets (Multi-AZ)
-                             │
-                        NAT Gateway
-                             │
-                     Internet Gateway
-                             │
-                            VPC
-
-────────────────────────────────────────────────────────
-
-CloudWatch
-     │
-     ├── CPU Utilization
-     ├── Memory Utilization (CloudWatch Agent)
-     ├── Disk Utilization
-     ├── Request Count
-     └── Response Time
-              │
-              ▼
-      CloudWatch Alarms
-              │
-              ▼
-         Amazon SNS
-              │
-              ▼
-     Email Notifications
-```
 
 ### Architecture Highlights
 
